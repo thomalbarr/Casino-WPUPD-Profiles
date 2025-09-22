@@ -1,0 +1,121 @@
+:root {
+  --gap: 12px;
+  --gap-sm: 8px;
+  --bg: #0b0c10;
+  --panel: #16181d;
+  --text: #eceff4;
+  --muted: #aab2bf;
+  --accent: #61dafb;
+  --card: #1f232b;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.45;
+}
+
+header {
+  padding: 24px 16px;
+  background: linear-gradient(90deg, #131722, #0f1320);
+  border-bottom: 1px solid #20232a;
+}
+header h1 { margin: 0 0 6px; font-weight: 700; }
+header p  { margin: 0; color: var(--muted); }
+
+.controls {
+  padding: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  background: var(--card);
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #2a2f3a;
+}
+
+.control-row input[type="number"] {
+  width: 140px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #2f3440;
+  background: #0f1116;
+  color: var(--text);
+}
+
+.control-row button {
+  padding: 8px 12px;
+  border: 1px solid #2a2f3a;
+  background: #0d1117;
+  color: var(--text);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.control-row button:hover { border-color: #3a3f4a; }
+
+.meta {
+  margin-top: var(--gap);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  background: var(--card);
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #2a2f3a;
+}
+.meta div { color: var(--muted); }
+.meta strong { color: var(--text); }
+
+.sliders {
+  margin-top: var(--gap);
+  display: grid;
+  gap: var(--gap-sm);
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 60px;
+  align-items: center;
+  gap: var(--gap);
+  background: #0f1116;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #2a2f3a;
+}
+
+.slider-row label {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.slider-row input[type="range"] {
+  width: 100%;
+}
+
+.slider-row .value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.plot {
+  max-width: 1100px;
+  padding: 16px;
+  margin: 0 auto 40px;
+}
+
+.plot img {
+  width: 100%;
+  max-height: 520px;
+  border-radius: 12px;
+  border: 1px solid #2a2f3a;
+  display: block;
+  background: #0f1116;
+}

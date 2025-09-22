@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NWPUPD & Floor Average — Browser App</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230d1117'/%3E%3Ctext x='8' y='12' font-size='9' text-anchor='middle' fill='%2361dafb' font-family='Arial, Helvetica, sans-serif'%3ENW%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .error { background:#2b1f22; color:#f6b6bd; border:1px solid #55343c; padding:10px; border-radius:8px; }
+      .warn  { background:#2b281f; color:#f5e6b2; border:1px solid #5c5234; padding:10px; border-radius:8px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>NWPUPD and Floor Average</h1>
+      <p>Adjust the per-bin EGM counts below. The chart, mean, and Net Win update live in your browser.</p>
+    </header>
+
+    <div style="padding: 8px 16px; color:#aab2bf;">
+      Tip: First load may take a moment while Python, NumPy & Matplotlib download in your browser.
+    </div>
+
+    <section class="controls">
+      <div class="control-row">
+        <label for="totalCount"><strong>Total EGMs</strong></label>
+        <input id="totalCount" type="number" min="1" step="1" value="1000" />
+        <button id="reset">Reset to Normal</button>
+      </div>
+
+      <div class="meta">
+        <div>Sum of sliders: <span id="sumNow">0</span> / <span id="sumTarget">1000</span></div>
+        <div>Mean: <span id="mean">—</span></div>
+        <div>Net Win: <span id="netwin">—</span></div>
+      </div>
+
+      <div id="sliders" class="sliders"></div>
+    </section>
+
+    <section class="plot">
+      <div id="py-errors" class="error" style="display:none;"></div>
+      <div id="py-warn" class="warn" style="display:none;"></div>
+      <img id="plot" alt="Histogram Plot" />
+    </section>
+
+    <!-- Load Pyodide as a classic script to ensure global loadPyodide() is available -->
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.js"></script>
+    <script>
+      function showError(msg) {
+        var box = document.getElementById("py-errors");
+        if (box) { box.style.display = "block"; box.textContent = String(msg); }
+      }
+      function showWarn(msg) {
+        var box = document.getElementById("py-warn");
+        if (box) { box.style.display = "block"; box.textContent = String(msg); }
+      }
+
+      async function boot() {
+        try {
+          if (typeof loadPyodide !== "function") {
+            showError("Pyodide script loaded, but loadPyodide is not available.");
+            return;
+          }
+          const base = "https://cdn.jsdelivr.net/pyodide/v0.26.1/full/";
+          const pyodide = await loadPyodide({ indexURL: base });
+          await pyodide.loadPackage(["numpy", "matplotlib"]);
+
+          const resp = await fetch("app.py", { cache: "no-store" });
+          if (!resp.ok) throw new Error("Failed to fetch app.py: " + resp.status);
+          const code = await resp.text();
+          pyodide.FS.writeFile("app.py", code);
+
+          await pyodide.runPythonAsync("import app; app.init()");
+        } catch (e) {
+          console.error(e);
+          showError(e);
+          if (String(e).includes("Failed to fetch") || String(e).includes("NetworkError")) {
+            showWarn("Network blocked? This page needs to fetch Pyodide from cdn.jsdelivr.net. Allow that domain or vendor the files locally.");
+          }
+        }
+      }
+      boot();
+    </script>
+  </body>
+</html>
